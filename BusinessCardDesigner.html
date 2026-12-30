@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>회사 명함 제작 에디터 | Business Card Studio</title>
+
+  <!-- Google Fonts (선택적 웹폰트 - 오프라인/차단 시 시스템 고딕으로 자연스럽게 폴백) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- PptxGenJS CDN (.pptx 파일 생성용) -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
+
+  <style>
+    /* =========================================================================
+       1. CSS VARIABLES & RESET (100% Pure CSS - Zero External CSS Dependency)
+       ========================================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-canvas: #eef2f6;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-navy: #183160;
+      --accent-navy-hover: #102347;
+      --accent-indigo: #4f46e5;
+      --accent-indigo-hover: #4338ca;
+      --accent-emerald: #059669;
+      --accent-danger: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 18px 38px -10px rgba(15, 23, 42, 0.22), 0 6px 14px -6px rgba(15, 23, 42, 0.10);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --header-h: 60px;
+      --font-ui: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* =========================================================================
+       2. APP SHELL & HEADER
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-navy), var(--accent-indigo));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(24, 49, 96, 0.25);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent-navy);
+      color: var(--accent-navy);
+    }
+
+    .btn-primary {
+      background: var(--accent-navy);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(24, 49, 96, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-navy-hover);
+    }
+
+    .btn-indigo {
+      background: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.24);
+    }
+
+    .btn-indigo:hover {
+      background: var(--accent-indigo-hover);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--accent-danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+    }
+
+    /* =========================================================================
+       3. WORKSPACE LAYOUT (Desktop / Tablet / Mobile)
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* LEFT: Preview Pane */
+    .preview-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .preview-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    .spec-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-app);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-app);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent-navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px 5px;
+    }
+
+    .zoom-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-app);
+      color: var(--text-primary);
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .mobile-collapse-btn {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      min-height: 300px;
+      transition: max-height 0.25s ease, padding 0.25s ease;
+    }
+
+    .cards-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+
+    .card-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-slot.hidden {
+      display: none !important;
+    }
+
+    .card-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .card-frame {
+      position: relative;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+
+    .card-scaler {
+      width: 340px;
+      height: 612px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* 3D Flip Scene */
+    .flip-scene {
+      width: 340px;
+      height: 612px;
+      perspective: 1400px;
+      -webkit-perspective: 1400px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    /* =========================================================================
+       4. BUSINESS CARD EXACT TEMPLATE (340px x 612px = 50mm x 90mm)
+       ========================================================================= */
+    .biz-card {
+      width: 340px;
+      height: 612px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, border-radius 0.15s ease;
+    }
+
+    /* Front Card Layout */
+    .biz-card-front {
+      padding: 36px 28px 30px 28px;
+      background-color: #ffffff;
+      border: 1px solid #8fa3bf;
+      border-radius: 18px;
+      color: #1e293b;
+    }
+
+    .front-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .front-keywords {
+      font-size: 13px;
+      line-height: 1.62;
+      font-weight: 500;
+      white-space: pre-line;
+      letter-spacing: -0.01em;
+    }
+
+    .front-logo-box {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .front-logo-box svg,
+    .front-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .front-middle {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .front-name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+
+    .front-name-ko {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+    }
+
+    .front-name-en {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .front-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 10px;
+    }
+
+    .front-title-ko {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .front-title-en {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .front-contact-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12.8px;
+      line-height: 1.5;
+    }
+
+    .front-contact-label {
+      font-weight: 600;
+      min-width: 46px;
+      opacity: 0.88;
+    }
+
+    .front-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .front-slogan {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .front-company {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .front-addr {
+      font-size: 11.4px;
+      line-height: 1.55;
+      opacity: 0.9;
+    }
+
+    .front-telfax {
+      font-size: 11.2px;
+      line-height: 1.5;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    /* Back Card Layout */
+    .biz-card-back {
+      padding: 46px 24px 28px 24px;
+      background-color: #183160;
+      border: 1px solid #183160;
+      border-radius: 18px;
+      color: #ffffff;
+    }
+
+    .back-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-logo-box {
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .back-logo-box svg,
+    .back-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .back-company {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .back-website {
+      font-size: 12.5px;
+      font-weight: 400;
+      opacity: 0.9;
+      letter-spacing: 0.02em;
+    }
+
+    /* Back Business Message Area */
+    .back-message-wrap {
+      width: 100%;
+      margin: 18px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .back-message-wrap.hidden {
+      display: none !important;
+    }
+
+    .back-message-box {
+      width: 100%;
+      white-space: pre-line;
+      word-break: keep-all;
+      line-height: 1.62;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition: all 0.15s ease;
+    }
+
+    .back-message-box.style-simple {
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+    }
+
+    .back-message-box.style-divider {
+      padding: 11px 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      background: transparent;
+    }
+
+    .back-message-box.style-card {
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .back-branches {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .branch-item {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 6px;
+      font-size: 10.2px;
+      line-height: 1.5;
+      align-items: start;
+    }
+
+    .branch-label {
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      white-space: nowrap;
+    }
+
+    .branch-addr {
+      opacity: 0.92;
+      word-break: keep-all;
+      white-space: pre-line;
+    }
+
+    /* =========================================================================
+       5. RIGHT: EDITOR PANEL & FORM CONTROLS
+       ========================================================================= */
+    .editor-pane {
+      width: 460px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .editor-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      padding: 14px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 2.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-navy);
+      border-bottom-color: var(--accent-navy);
+      background: #f8faff;
+    }
+
+    .editor-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .form-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-value-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      background: #e0e7ff;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+
+    /* Color Picker Row */
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-swatch-input {
+      width: 42px;
+      height: 38px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .palette-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      transition: transform 0.12s ease;
+    }
+
+    .palette-dot:hover {
+      transform: scale(1.12);
+    }
+
+    /* Range Slider */
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent-navy);
+      cursor: pointer;
+    }
+
+    /* Preset Chips */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent-navy);
+      background: #eff6ff;
+      color: var(--accent-navy);
+      box-shadow: inset 0 0 0 1px var(--accent-navy);
+    }
+
+    /* Checkbox Row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-navy);
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      width: 40px;
+      height: 22px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      transition: background-color 0.2s ease;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--accent-navy);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(18px);
+    }
+
+    /* Side Target Switcher */
+    .side-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .side-switch-btn {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .side-switch-btn.active {
+      background: var(--accent-navy);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Branch Editor Card */
+    .branch-edit-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .branch-edit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Upload Box */
+    .upload-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px dashed var(--accent-indigo);
+      color: var(--accent-indigo);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .file-label:hover {
+      background: #eef2ff;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    /* =========================================================================
+       6. MOBILE BOTTOM EXPORT BAR
+       ========================================================================= */
+    .mobile-export-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .mobile-export-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .mobile-export-grid .btn {
+      height: 40px;
+      padding: 0 6px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* =========================================================================
+       7. MODAL & TOAST (No alert() / confirm())
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-preview-img {
+      max-width: 100%;
+      max-height: 55dvh;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      background: #f8fafc;
+    }
+
+    .modal-hint {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin: 0;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE MEDIA QUERIES
+       ========================================================================= */
+
+    /* DESKTOP (>= 1024px): Fixed 100dvh Split Layout */
+    @media (min-width: 1024px) {
+      .app-shell {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .workspace {
+        height: calc(100dvh - var(--header-h));
+        overflow: hidden;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+    }
+
+    /* TABLET (768px ~ 1023px): Top Preview + Bottom 2-Column Grid Form */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .workspace {
+        flex-direction: column;
+      }
+
+      .preview-pane {
+        flex: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .preview-stage {
+        min-height: 380px;
+        padding: 20px;
+      }
+
+      .editor-pane {
+        width: 100%;
+        border-left: none;
+      }
+
+      .editor-scroll {
+        overflow-y: visible;
+        padding: 20px;
+      }
+
+      .tab-panel.active {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .tab-panel .span-2 {
+        grid-column: 1 / -1;
+      }
+
+      .zoom-group {
+        display: none;
+      }
+    }
+
+    /* MOBILE (<= 767px): Sticky Compact Preview + 1-Col Form + Fixed Bottom Bar */
+    @media (max-width: 767px) {
+      .app-header {
+        padding: 0 12px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .header-export-group {
+        display: none;
+      }
+
+      .workspace {
+        flex-direction: column;
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .preview-pane {
+        position: sticky;
+        top: var(--header-h);
+        z-index: 30;
+        flex: none;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      .preview-toolbar {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+
+      .preview-status {
+        display: none;
+      }
+
+      .zoom-group {
+        display: none;
+      }
+
+      .mobile-collapse-btn {
+        display: inline-flex;
+      }
+
+      .preview-stage {
+        min-height: 220px;
+        padding: 12px;
+      }
+
+      .preview-pane.collapsed .preview-stage {
+        min-height: 0;
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+      }
+
+      .editor-pane {
+        width: 100%;
+        border-left: none;
+      }
+
+      .editor-tabs {
+        top: var(--header-h);
+      }
+
+      .editor-scroll {
+        overflow-y: visible;
+        padding: 14px 12px 24px 12px;
+      }
+
+      .field-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-export-bar {
+        display: block;
+      }
+
+      /* iOS Safari Auto-Zoom Prevention */
+      .input, .textarea, .select {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         TOP HEADER
+         ===================================================================== -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-badge">BC</div>
+        <div class="brand-titles">
+          <h1 class="brand-title">회사 명함 제작 에디터</h1>
+          <span class="brand-sub">선진시스템㈜ 50×90mm 양면 명함 · PNG / PPTX 고해상도 저장</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnHeaderReset" class="btn btn-ghost" title="기본 템플릿으로 초기화">초기화</button>
+        <div class="header-actions header-export-group">
+          <button type="button" id="btnPngFront" class="btn btn-outline">앞면 PNG</button>
+          <button type="button" id="btnPngBack" class="btn btn-outline">뒷면 PNG</button>
+          <button type="button" id="btnPngBoth" class="btn btn-primary">합본 PNG</button>
+          <button type="button" id="btnPptx" class="btn btn-indigo">PPT 저장</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE
+         ===================================================================== -->
+    <main class="workspace">
+      <!-- LEFT / TOP: LIVE PREVIEW PANE -->
+      <section class="preview-pane" id="previewPane">
+        <div class="preview-toolbar">
+          <div class="preview-status">
+            <span class="status-dot"></span>
+            <span>실시간 미리보기</span>
+            <span class="spec-pill">50 × 90 mm</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <div class="segmented" role="group" aria-label="미리보기 모드">
+              <button type="button" class="seg-btn active" data-view="both">양면 보기</button>
+              <button type="button" class="seg-btn" data-view="front">앞면</button>
+              <button type="button" class="seg-btn" data-view="back">뒷면</button>
+              <button type="button" class="seg-btn" data-view="flip">3D 뒤집기</button>
+            </div>
+
+            <div class="zoom-group" aria-label="미리보기 확대/축소">
+              <button type="button" id="btnZoomOut" class="zoom-btn" title="축소">−</button>
+              <span id="zoomLabel" class="zoom-label">100%</span>
+              <button type="button" id="btnZoomIn" class="zoom-btn" title="확대">+</button>
+            </div>
+
+            <button type="button" id="btnMobileCollapse" class="mobile-collapse-btn">접기 ▲</button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="cards-row" id="cardsRow">
+            <!-- FRONT CARD SLOT -->
+            <div class="card-slot" id="slotFront">
+              <span class="card-caption">앞면 (FRONT)</span>
+              <div class="card-frame" id="frameFront">
+                <div class="card-scaler" id="scalerFront">
+                  <div class="biz-card biz-card-front" id="cardFront">
+                    <div class="front-top">
+                      <div class="front-keywords" id="viewFrontKeywords"></div>
+                      <div class="front-logo-box" id="viewFrontLogo"></div>
+                    </div>
+
+                    <div class="front-middle">
+                      <div class="front-name-row">
+                        <span class="front-name-ko" id="viewNameKo"></span>
+                        <span class="front-name-en" id="viewNameEn"></span>
+                      </div>
+                      <div class="front-title-row">
+                        <span class="front-title-ko" id="viewTitleKo"></span>
+                        <span class="front-title-en" id="viewTitleEn"></span>
+                      </div>
+                      <div class="front-contact-row">
+                        <span class="front-contact-label">Mobile</span>
+                        <span id="viewMobile"></span>
+                      </div>
+                      <div class="front-contact-row">
+                        <span class="front-contact-label">E-Mail</span>
+                        <span id="viewEmail"></span>
+                      </div>
+                    </div>
+
+                    <div class="front-bottom">
+                      <div class="front-slogan" id="viewSlogan"></div>
+                      <div class="front-company" id="viewCompanyFront"></div>
+                      <div class="front-addr">
+                        <div id="viewAddr1"></div>
+                        <div id="viewAddr2"></div>
+                      </div>
+                      <div class="front-telfax" id="viewTelFax"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BACK CARD SLOT -->
+            <div class="card-slot" id="slotBack">
+              <span class="card-caption">뒷면 (BACK)</span>
+              <div class="card-frame" id="frameBack">
+                <div class="card-scaler" id="scalerBack">
+                  <div class="biz-card biz-card-back" id="cardBack">
+                    <div class="back-hero">
+                      <div class="back-logo-box" id="viewBackLogo"></div>
+                      <div class="back-company" id="viewCompanyBack"></div>
+                      <div class="back-website" id="viewWebsite"></div>
+                    </div>
+                    <div class="back-message-wrap" id="viewBackMessageWrap">
+                      <div class="back-message-box style-divider" id="viewBackMessage"></div>
+                    </div>
+                    <div class="back-branches" id="viewBranches"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D FLIP SLOT -->
+            <div class="card-slot hidden" id="slotFlip">
+              <span class="card-caption">명함을 터치/클릭하여 뒤집기</span>
+              <div class="card-frame" id="frameFlip">
+                <div class="card-scaler" id="scalerFlip">
+                  <div class="flip-scene" id="flipScene">
+                    <div class="flip-inner" id="flipInner">
+                      <div class="flip-face" id="flipFrontMount"></div>
+                      <div class="flip-face flip-face-back" id="flipBackMount"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / BOTTOM: EDITOR PANEL -->
+      <aside class="editor-pane">
+        <nav class="editor-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="style">스타일</button>
+          <button type="button" class="tab-btn" data-tab="front">앞면 글씨</button>
+          <button type="button" class="tab-btn" data-tab="back">뒷면 글씨</button>
+          <button type="button" class="tab-btn" data-tab="logo">로고·기타</button>
+        </nav>
+
+        <div class="editor-scroll">
+          <!-- ===============================================================
+               TAB 1: STYLE SETTINGS
+               =============================================================== -->
+          <div class="tab-panel active" id="panel-style">
+            <div class="form-card span-2">
+              <div class="form-card-title">편집 대상 선택</div>
+              <div class="side-switch">
+                <button type="button" class="side-switch-btn active" data-side="front">앞면 스타일</button>
+                <button type="button" class="side-switch-btn" data-side="back">뒷면 스타일</button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">배경색</div>
+              <div class="color-row">
+                <input type="color" id="inBgColor" class="color-swatch-input" />
+                <input type="text" id="inBgHex" class="input" maxlength="7" placeholder="#FFFFFF" />
+              </div>
+              <div class="palette-row" id="bgPalette">
+                <button type="button" class="palette-dot" data-bg="#FFFFFF" style="background:#FFFFFF" title="화이트"></button>
+                <button type="button" class="palette-dot" data-bg="#F8FAFC" style="background:#F8FAFC" title="라이트 슬레이트"></button>
+                <button type="button" class="palette-dot" data-bg="#183160" style="background:#183160" title="딥 네이비"></button>
+                <button type="button" class="palette-dot" data-bg="#0F172A" style="background:#0F172A" title="미드나잇"></button>
+                <button type="button" class="palette-dot" data-bg="#1E293B" style="background:#1E293B" title="차콜"></button>
+                <button type="button" class="palette-dot" data-bg="#0A55A0" style="background:#0A55A0" title="코발트 블루"></button>
+                <button type="button" class="palette-dot" data-bg="#FEFCE8" style="background:#FEFCE8" title="아이보리"></button>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">테두리 색상 &amp; 두께</div>
+              <div class="color-row">
+                <input type="color" id="inBorderColor" class="color-swatch-input" />
+                <input type="text" id="inBorderHex" class="input" maxlength="7" placeholder="#94A3B8" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="inBorderWidth">
+                  <span>테두리 두께</span>
+                  <span class="field-value-badge" id="lblBorderWidth">1px</span>
+                </label>
+                <input type="range" id="inBorderWidth" class="range-input" min="0" max="8" step="1" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="inBorderStyle">테두리 선 스타일</label>
+                <select id="inBorderStyle" class="select">
+                  <option value="solid">실선 (Solid)</option>
+                  <option value="dashed">파선 (Dashed)</option>
+                  <option value="dotted">점선 (Dotted)</option>
+                  <option value="double">이중선 (Double)</option>
+                  <option value="none">없음 (None)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">테두리 모양 (모서리 둥글기)</div>
+              <div class="chip-grid" id="radiusPresets">
+                <button type="button" class="chip-btn" data-radius="0">직각 0px</button>
+                <button type="button" class="chip-btn" data-radius="8">살짝 8px</button>
+                <button type="button" class="chip-btn active" data-radius="18">기본 18px</button>
+                <button type="button" class="chip-btn" data-radius="28">둥글게 28px</button>
+                <button type="button" class="chip-btn" data-radius="36">캡슐형 36px</button>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inBorderRadius">
+                  <span>모서리 직접 조절</span>
+                  <span class="field-value-badge" id="lblBorderRadius">18px</span>
+                </label>
+                <input type="range" id="inBorderRadius" class="range-input" min="0" max="44" step="1" />
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="chkSyncRadius" checked />
+                <span>양면 테두리 모양 동기화</span>
+              </label>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">글자색 &amp; 타이포그래피</div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label">기본 글자색</label>
+                  <div class="color-row">
+                    <input type="color" id="inTextColor" class="color-swatch-input" />
+                    <input type="text" id="inTextHex" class="input" maxlength="7" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">강조색 (로고/포인트)</label>
+                  <div class="color-row">
+                    <input type="color" id="inAccentColor" class="color-swatch-input" />
+                    <input type="text" id="inAccentHex" class="input" maxlength="7" />
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inFontFamily">글꼴 선택</label>
+                <select id="inFontFamily" class="select">
+                  <option value="'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif">Noto Sans KR (기본)</option>
+                  <option value="-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif">시스템 고딕</option>
+                  <option value="'Malgun Gothic', '맑은 고딕', sans-serif">맑은 고딕</option>
+                  <option value="'Nanum Gothic', '나눔고딕', sans-serif">나눔고딕</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inFontScale">
+                  <span>글자 크기 비율</span>
+                  <span class="field-value-badge" id="lblFontScale">100%</span>
+                </label>
+                <input type="range" id="inFontScale" class="range-input" min="85" max="115" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 2: FRONT TEXT
+               =============================================================== -->
+          <div class="tab-panel" id="panel-front">
+            <div class="form-card span-2">
+              <div class="form-card-title">상단 사업 키워드 (4줄)</div>
+              <div class="field">
+                <textarea id="inKeywords" class="textarea" rows="4"></textarea>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">성명 및 직급</div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inNameKo">한글 이름</label>
+                  <input type="text" id="inNameKo" class="input" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inNameEn">영문 이름</label>
+                  <input type="text" id="inNameEn" class="input" />
+                </div>
+              </div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inTitleKo">한글 직급</label>
+                  <input type="text" id="inTitleKo" class="input" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inTitleEn">영문 직급</label>
+                  <input type="text" id="inTitleEn" class="input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">연락처</div>
+              <div class="field">
+                <label class="field-label" for="inMobile">휴대폰 (Mobile)</label>
+                <input type="text" id="inMobile" class="input" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="inEmail">이메일 (E-Mail)</label>
+                <input type="email" id="inEmail" class="input" />
+              </div>
+            </div>
+
+            <div class="form-card span-2">
+              <div class="form-card-title">하단 회사 정보</div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inSlogan">슬로건</label>
+                  <input type="text" id="inSlogan" class="input" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inCompanyFront">회사명</label>
+                  <input type="text" id="inCompanyFront" class="input" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inAddr1">주소 1줄</label>
+                <input type="text" id="inAddr1" class="input" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="inAddr2">주소 2줄</label>
+                <input type="text" id="inAddr2" class="input" />
+              </div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inTel">TEL</label>
+                  <input type="text" id="inTel" class="input" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inFax">FAX</label>
+                  <input type="text" id="inFax" class="input" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 3: BACK TEXT
+               =============================================================== -->
+          <div class="tab-panel" id="panel-back">
+            <div class="form-card span-2">
+              <div class="form-card-title">뒷면 중앙 회사 정보</div>
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inCompanyBack">회사명</label>
+                  <input type="text" id="inCompanyBack" class="input" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inWebsite">웹사이트</label>
+                  <input type="text" id="inWebsite" class="input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card span-2">
+              <div class="form-card-title">
+                <span>회사 주 업무 / 메시지</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="chkBackMsgShow" checked />
+                  <span class="toggle-track"></span>
+                  <span id="lblBackMsgShow">표시</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="inBackMsgText">주 업무 내용 (여러 줄 입력 가능)</label>
+                <textarea id="inBackMsgText" class="textarea" rows="3" placeholder="회사 주 업무나 소개 메시지를 입력하세요"></textarea>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inBackMsgStyle">표시 스타일</label>
+                  <select id="inBackMsgStyle" class="select">
+                    <option value="simple">심플 텍스트</option>
+                    <option value="divider">상하 구분선</option>
+                    <option value="card">반투명 카드 박스</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inBackMsgAlign">텍스트 정렬</label>
+                  <select id="inBackMsgAlign" class="select">
+                    <option value="center">가운데 정렬</option>
+                    <option value="left">왼쪽 정렬</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div class="field">
+                  <label class="field-label" for="inBackMsgSize">
+                    <span>글자 크기</span>
+                    <span class="field-value-badge" id="lblBackMsgSize">11px</span>
+                  </label>
+                  <input type="range" id="inBackMsgSize" class="range-input" min="9" max="15" step="0.5" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inBackMsgOpacity">
+                    <span>투명도</span>
+                    <span class="field-value-badge" id="lblBackMsgOpacity">92%</span>
+                  </label>
+                  <input type="range" id="inBackMsgOpacity" class="range-input" min="40" max="100" step="2" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label">메시지 글자 색상</label>
+                <div class="color-row">
+                  <input type="color" id="inBackMsgColor" class="color-swatch-input" />
+                  <input type="text" id="inBackMsgHex" class="input" maxlength="7" placeholder="#E2E8F0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card span-2">
+              <div class="form-card-title">
+                <span>본사 / 지사 목록</span>
+                <button type="button" id="btnAddBranch" class="btn btn-outline" style="height:30px;font-size:12px;">+ 지사 추가</button>
+              </div>
+              <div id="branchesEditorList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+
+          <!-- ===============================================================
+               TAB 4: LOGO & ETC
+               =============================================================== -->
+          <div class="tab-panel" id="panel-logo">
+            <div class="form-card">
+              <div class="form-card-title">앞면 로고 설정</div>
+              <div class="upload-box">
+                <label class="file-label" for="inFrontLogoFile">이미지 업로드</label>
+                <input type="file" id="inFrontLogoFile" class="hidden-file" accept="image/*" />
+                <button type="button" id="btnResetFrontLogo" class="btn btn-ghost" style="height:34px;font-size:12px;">기본 로고 복원</button>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inFrontLogoSize">
+                  <span>앞면 로고 크기</span>
+                  <span class="field-value-badge" id="lblFrontLogoSize">58px</span>
+                </label>
+                <input type="range" id="inFrontLogoSize" class="range-input" min="36" max="96" step="1" />
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">뒷면 로고 설정</div>
+              <div class="upload-box">
+                <label class="file-label" for="inBackLogoFile">이미지 업로드</label>
+                <input type="file" id="inBackLogoFile" class="hidden-file" accept="image/*" />
+                <button type="button" id="btnResetBackLogo" class="btn btn-ghost" style="height:34px;font-size:12px;">기본 로고 복원</button>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inBackLogoSize">
+                  <span>뒷면 로고 크기</span>
+                  <span class="field-value-badge" id="lblBackLogoSize">78px</span>
+                </label>
+                <input type="range" id="inBackLogoSize" class="range-input" min="48" max="128" step="1" />
+              </div>
+            </div>
+
+            <div class="form-card span-2">
+              <div class="form-card-title">전체 초기화</div>
+              <p style="margin:0;font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+                모든 색상, 테두리, 텍스트, 로고 설정을 선진시스템㈜ 기본 템플릿으로 되돌립니다.
+              </p>
+              <div>
+                <button type="button" id="btnFullReset" class="btn btn-danger-outline">기본 템플릿으로 전체 초기화</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- =====================================================================
+         MOBILE FIXED BOTTOM EXPORT BAR
+         ===================================================================== -->
+    <div class="mobile-export-bar">
+      <div class="mobile-export-grid">
+        <button type="button" id="btnMobPngFront" class="btn btn-outline">앞면 PNG</button>
+        <button type="button" id="btnMobPngBack" class="btn btn-outline">뒷면 PNG</button>
+        <button type="button" id="btnMobPngBoth" class="btn btn-primary">합본 PNG</button>
+        <button type="button" id="btnMobPptx" class="btn btn-indigo">PPT 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       IMAGE PREVIEW MODAL (Mobile / In-App Browser Long-Press Save)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="imageModal" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="imageModalTitle">고해상도 PNG 저장 완료</h2>
+        <button type="button" id="btnCloseModal" class="btn btn-ghost" style="height:30px;padding:0 10px;">닫기</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalPreviewImg" class="modal-preview-img" alt="생성된 명함 이미지" />
+        <p class="modal-hint">자동 다운로드가 시작되지 않았거나 모바일 인앱 브라우저인 경우, 위 이미지를 <strong>길게 눌러(롱탭)</strong> 사진첩에 저장할 수 있습니다.</p>
+      </div>
+      <div class="modal-footer">
+        <a id="btnModalDownload" class="btn btn-primary" download="business-card.png">다시 다운로드</a>
+        <button type="button" id="btnCloseModal2" class="btn btn-outline">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       APPLICATION LOGIC (Pure Vanilla JS + Canvas 2D 3x Renderer + PptxGenJS)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      /* =====================================================================
+         1. DEFAULT TEMPLATE STATE (선진시스템㈜ 50x90mm)
+         ===================================================================== */
+      function createDefaultState() {
+        return {
+          viewMode: 'both',      // 'both' | 'front' | 'back' | 'flip'
+          isFlipped: false,
+          zoom: 1.0,
+          activeSide: 'front',   // 'front' | 'back'
+          syncRadius: true,
+          fontFamily: "'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif",
+          fontScale: 100,
+          front: {
+            bgColor: '#FFFFFF',
+            borderColor: '#8FA3BF',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderRadius: 18,
+            textColor: '#1E293B',
+            accentColor: '#0A55A0',
+            logoSize: 58,
+            customLogo: null,
+            keywords: 'Physical AI\nSmart Factory\nMachine Vision\nPLC Engineering',
+            nameKo: '서 선 택',
+            nameEn: 'Suntack, Seo',
+            titleKo: '대표이사',
+            titleEn: 'CEO',
+            mobile: '010 3622 6817',
+            email: 'sst@sunjinsys.co.kr',
+            slogan: 'Everything for Smart Factory',
+            company: '선진시스템㈜',
+            addr1: '(05855) 서울특별시 송파구 송파대로 167',
+            addr2: '테라타워 B동 920호',
+            tel: '02 2054 3693',
+            fax: '02 2054 3690'
+          },
+          back: {
+            bgColor: '#183160',
+            borderColor: '#183160',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderRadius: 18,
+            textColor: '#FFFFFF',
+            accentColor: '#FFFFFF',
+            logoSize: 78,
+            customLogo: null,
+            company: '선진시스템주식회사',
+            website: 'www.sunjinsys.co.kr',
+            message: {
+              show: true,
+              text: 'Physical AI · Smart Factory\nMachine Vision · PLC Engineering\n스마트 팩토리 자동화 토탈 솔루션',
+              fontSize: 11,
+              align: 'center',
+              style: 'divider',
+              color: '#E2E8F0',
+              opacity: 92
+            },
+            branches: [
+              { label: '본    사', address: '(57724) 전라남도 광양시 도촌길 31' },
+              { label: '당진지사', address: '(31724) 충청남도 당진시 송악읍 신복운로4길 7\n서해빌딩 2층' },
+              { label: '호남지사', address: '(54001) 전북특별자치도 군산시 산단남북로 177-1\n새만금신재생에너지융합특성화관 601-3호' },
+              { label: '중부지사', address: '(31457) 충청남도 아산시 탕정면 용머리길 40\n아산탕정유니콘101 1동 439호' }
+            ]
+          }
+        };
+      }
+
+      let state = createDefaultState();
+
+      /* =====================================================================
+         2. INLINE SVG EMBLEM GENERATOR (Circular Swirl S-Emblem)
+         ===================================================================== */
+      function buildEmblemSVG(color) {
+        return `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+            <path d="M52 8C29.5 8 12 24.5 12 46.5C12 52 13.2 56.5 15 60C18.5 52.5 26 48.5 34.5 48.5C43.5 48.5 48.5 52.5 48.5 52.5C44.5 43.5 45.5 31.5 54 24.5C60.5 19.2 69 18 76.5 20.5C69.8 12.6 61.5 8 52 8Z" fill="${color}"/>
+            <path d="M48 92C70.5 92 88 75.5 88 53.5C88 48 86.8 43.5 85 40C81.5 47.5 74 51.5 65.5 51.5C56.5 51.5 51.5 47.5 51.5 47.5C55.5 56.5 54.5 68.5 46 75.5C39.5 80.8 31 82 23.5 79.5C30.2 87.4 38.5 92 48 92Z" fill="${color}"/>
+            <circle cx="66" cy="36" r="10.5" fill="${color}"/>
+          </svg>
+        `.trim();
+      }
+
+      /* =====================================================================
+         3. TOAST UTILITY
+         ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      /* =====================================================================
+         4. LIVE DOM CARD RENDERING
+         ===================================================================== */
+      function renderCards() {
+        const scale = state.fontScale / 100;
+        const f = state.front;
+        const b = state.back;
+
+        // Front Card Styling
+        const cardFront = $('cardFront');
+        cardFront.style.backgroundColor = f.bgColor;
+        cardFront.style.color = f.textColor;
+        cardFront.style.fontFamily = state.fontFamily;
+        cardFront.style.borderRadius = `${f.borderRadius}px`;
+        cardFront.style.border = f.borderStyle === 'none' || f.borderWidth === 0
+          ? 'none'
+          : `${f.borderWidth}px ${f.borderStyle} ${f.borderColor}`;
+
+        // Front Content & Scaled Typography
+        $('viewFrontKeywords').textContent = f.keywords;
+        $('viewFrontKeywords').style.fontSize = `${(13 * scale).toFixed(2)}px`;
+
+        const fLogoBox = $('viewFrontLogo');
+        fLogoBox.style.width = `${f.logoSize}px`;
+        fLogoBox.style.height = `${f.logoSize}px`;
+        fLogoBox.innerHTML = f.customLogo
+          ? `<img src="${f.customLogo}" alt="앞면 로고" />`
+          : buildEmblemSVG(f.accentColor);
+
+        $('viewNameKo').textContent = f.nameKo;
+        $('viewNameKo').style.fontSize = `${(21 * scale).toFixed(2)}px`;
+        $('viewNameEn').textContent = f.nameEn;
+        $('viewNameEn').style.fontSize = `${(16 * scale).toFixed(2)}px`;
+
+        $('viewTitleKo').textContent = f.titleKo;
+        $('viewTitleKo').style.fontSize = `${(13.5 * scale).toFixed(2)}px`;
+        $('viewTitleEn').textContent = f.titleEn;
+        $('viewTitleEn').style.fontSize = `${(13.5 * scale).toFixed(2)}px`;
+
+        $('viewMobile').textContent = f.mobile;
+        $('viewEmail').textContent = f.email;
+        cardFront.querySelectorAll('.front-contact-row').forEach((row) => {
+          row.style.fontSize = `${(12.8 * scale).toFixed(2)}px`;
+        });
+
+        $('viewSlogan').textContent = f.slogan;
+        $('viewSlogan').style.fontSize = `${(12 * scale).toFixed(2)}px`;
+        $('viewCompanyFront').textContent = f.company;
+        $('viewCompanyFront').style.fontSize = `${(16.5 * scale).toFixed(2)}px`;
+        $('viewAddr1').textContent = f.addr1;
+        $('viewAddr2').textContent = f.addr2;
+        cardFront.querySelector('.front-addr').style.fontSize = `${(11.4 * scale).toFixed(2)}px`;
+        $('viewTelFax').textContent = `TEL : ${f.tel}  |  FAX : ${f.fax}`;
+        $('viewTelFax').style.fontSize = `${(11.2 * scale).toFixed(2)}px`;
+
+        // Back Card Styling
+        const cardBack = $('cardBack');
+        cardBack.style.backgroundColor = b.bgColor;
+        cardBack.style.color = b.textColor;
+        cardBack.style.fontFamily = state.fontFamily;
+        cardBack.style.borderRadius = `${b.borderRadius}px`;
+        cardBack.style.border = b.borderStyle === 'none' || b.borderWidth === 0
+          ? 'none'
+          : `${b.borderWidth}px ${b.borderStyle} ${b.borderColor}`;
+
+        const bLogoBox = $('viewBackLogo');
+        bLogoBox.style.width = `${b.logoSize}px`;
+        bLogoBox.style.height = `${b.logoSize}px`;
+        bLogoBox.innerHTML = b.customLogo
+          ? `<img src="${b.customLogo}" alt="뒷면 로고" />`
+          : buildEmblemSVG(b.accentColor);
+
+        $('viewCompanyBack').textContent = b.company;
+        $('viewCompanyBack').style.fontSize = `${(17 * scale).toFixed(2)}px`;
+        $('viewWebsite').textContent = b.website;
+        $('viewWebsite').style.fontSize = `${(12.5 * scale).toFixed(2)}px`;
+
+        // Back Business Message
+        const msg = b.message;
+        const msgWrap = $('viewBackMessageWrap');
+        const msgBox = $('viewBackMessage');
+        msgWrap.classList.toggle('hidden', !msg.show || !msg.text.trim());
+        msgBox.textContent = msg.text;
+        msgBox.className = `back-message-box style-${msg.style}`;
+        msgBox.style.fontSize = `${(msg.fontSize * scale).toFixed(2)}px`;
+        msgBox.style.textAlign = msg.align;
+        msgBox.style.color = msg.color;
+        msgBox.style.opacity = (msg.opacity / 100).toFixed(2);
+
+        // Back Branches
+        const branchesEl = $('viewBranches');
+        branchesEl.innerHTML = '';
+        b.branches.forEach((br) => {
+          const row = document.createElement('div');
+          row.className = 'branch-item';
+          row.style.fontSize = `${(10.2 * scale).toFixed(2)}px`;
+
+          const lbl = document.createElement('div');
+          lbl.className = 'branch-label';
+          lbl.textContent = `${br.label} :`;
+
+          const addr = document.createElement('div');
+          addr.className = 'branch-addr';
+          addr.textContent = br.address;
+
+          row.appendChild(lbl);
+          row.appendChild(addr);
+          branchesEl.appendChild(row);
+        });
+      }
+
+      /* =====================================================================
+         5. RESPONSIVE AUTO-SCALING (ResizeObserver)
+         ===================================================================== */
+      function mountCardsForViewMode() {
+        const cardFront = $('cardFront');
+        const cardBack = $('cardBack');
+        if (state.viewMode === 'flip') {
+          if (cardFront.parentElement !== $('flipFrontMount')) $('flipFrontMount').appendChild(cardFront);
+          if (cardBack.parentElement !== $('flipBackMount')) $('flipBackMount').appendChild(cardBack);
+        } else {
+          if (cardFront.parentElement !== $('scalerFront')) $('scalerFront').appendChild(cardFront);
+          if (cardBack.parentElement !== $('scalerBack')) $('scalerBack').appendChild(cardBack);
+        }
+      }
+
+      function updatePreviewScale() {
+        mountCardsForViewMode();
+
+        const stage = $('previewStage');
+        const mode = state.viewMode;
+        const isMobile = window.innerWidth <= 767;
+        const isDesktop = window.innerWidth >= 1024;
+
+        $('slotFront').classList.toggle('hidden', mode === 'back' || mode === 'flip');
+        $('slotBack').classList.toggle('hidden', mode === 'front' || mode === 'flip');
+        $('slotFlip').classList.toggle('hidden', mode !== 'flip');
+
+        const baseW = 340;
+        const baseH = 612;
+        const padX = isMobile ? 24 : 48;
+        const padY = isMobile ? 36 : 72;
+        const availW = Math.max(220, stage.clientWidth - padX);
+        const availH = isDesktop
+          ? Math.max(280, stage.clientHeight - padY)
+          : (isMobile ? 235 : 460);
+
+        let scale = 1;
+        if (mode === 'both') {
+          const gap = isMobile ? 14 : 32;
+          $('cardsRow').style.gap = `${gap}px`;
+          scale = Math.min(availW / (baseW * 2 + gap), availH / baseH, 1);
+        } else {
+          scale = Math.min(availW / baseW, availH / baseH, 1.05);
+        }
+
+        if (isDesktop) {
+          scale = scale * state.zoom;
+        }
+
+        scale = Math.max(0.32, Math.min(1.25, scale));
+        const w = Math.round(baseW * scale);
+        const h = Math.round(baseH * scale);
+
+        ['frameFront', 'frameBack', 'frameFlip'].forEach((id) => {
+          $(id).style.width = `${w}px`;
+          $(id).style.height = `${h}px`;
+        });
+        ['scalerFront', 'scalerBack', 'scalerFlip'].forEach((id) => {
+          $(id).style.transform = `scale(${scale})`;
+        });
+      }
+
+      /* =====================================================================
+         6. SYNC FORM INPUTS WITH STATE
+         ===================================================================== */
+      function syncStyleForm() {
+        const s = state[state.activeSide];
+        $('inBgColor').value = normalizeHex(s.bgColor, '#FFFFFF');
+        $('inBgHex').value = s.bgColor.toUpperCase();
+
+        $('inBorderColor').value = normalizeHex(s.borderColor, '#94A3B8');
+        $('inBorderHex').value = s.borderColor.toUpperCase();
+
+        $('inBorderWidth').value = s.borderWidth;
+        $('lblBorderWidth').textContent = `${s.borderWidth}px`;
+        $('inBorderStyle').value = s.borderStyle;
+
+        $('inBorderRadius').value = s.borderRadius;
+        $('lblBorderRadius').textContent = `${s.borderRadius}px`;
+        $('chkSyncRadius').checked = state.syncRadius;
+
+        document.querySelectorAll('#radiusPresets .chip-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.radius) === s.borderRadius);
+        });
+
+        $('inTextColor').value = normalizeHex(s.textColor, '#1E293B');
+        $('inTextHex').value = s.textColor.toUpperCase();
+
+        $('inAccentColor').value = normalizeHex(s.accentColor, '#0A55A0');
+        $('inAccentHex').value = s.accentColor.toUpperCase();
+
+        $('inFontFamily').value = state.fontFamily;
+        $('inFontScale').value = state.fontScale;
+        $('lblFontScale').textContent = `${state.fontScale}%`;
+      }
+
+      function syncTextAndLogoForms() {
+        const f = state.front;
+        $('inKeywords').value = f.keywords;
+        $('inNameKo').value = f.nameKo;
+        $('inNameEn').value = f.nameEn;
+        $('inTitleKo').value = f.titleKo;
+        $('inTitleEn').value = f.titleEn;
+        $('inMobile').value = f.mobile;
+        $('inEmail').value = f.email;
+        $('inSlogan').value = f.slogan;
+        $('inCompanyFront').value = f.company;
+        $('inAddr1').value = f.addr1;
+        $('inAddr2').value = f.addr2;
+        $('inTel').value = f.tel;
+        $('inFax').value = f.fax;
+
+        const b = state.back;
+        $('inCompanyBack').value = b.company;
+        $('inWebsite').value = b.website;
+
+        // Back Message Form Sync
+        const m = b.message;
+        $('chkBackMsgShow').checked = m.show;
+        $('lblBackMsgShow').textContent = m.show ? '표시' : '숨김';
+        $('inBackMsgText').value = m.text;
+        $('inBackMsgStyle').value = m.style;
+        $('inBackMsgAlign').value = m.align;
+        $('inBackMsgSize').value = m.fontSize;
+        $('lblBackMsgSize').textContent = `${m.fontSize}px`;
+        $('inBackMsgOpacity').value = m.opacity;
+        $('lblBackMsgOpacity').textContent = `${m.opacity}%`;
+        $('inBackMsgColor').value = normalizeHex(m.color, '#E2E8F0');
+        $('inBackMsgHex').value = m.color.toUpperCase();
+
+        $('inFrontLogoSize').value = f.logoSize;
+        $('lblFrontLogoSize').textContent = `${f.logoSize}px`;
+        $('inBackLogoSize').value = b.logoSize;
+        $('lblBackLogoSize').textContent = `${b.logoSize}px`;
+
+        renderBranchesEditor();
+      }
+
+      function renderBranchesEditor() {
+        const list = $('branchesEditorList');
+        list.innerHTML = '';
+        state.back.branches.forEach((br, idx) => {
+          const box = document.createElement('div');
+          box.className = 'branch-edit-box';
+
+          const head = document.createElement('div');
+          head.className = 'branch-edit-head';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'input';
+          nameInput.value = br.label;
+          nameInput.placeholder = '지사명 (예: 본 사)';
+          nameInput.style.maxWidth = '150px';
+          nameInput.addEventListener('input', (e) => {
+            state.back.branches[idx].label = e.target.value;
+            renderCards();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger-outline';
+          delBtn.style.height = '32px';
+          delBtn.style.fontSize = '12px';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            state.back.branches.splice(idx, 1);
+            renderBranchesEditor();
+            renderCards();
+          });
+
+          head.appendChild(nameInput);
+          head.appendChild(delBtn);
+
+          const addrInput = document.createElement('textarea');
+          addrInput.className = 'textarea';
+          addrInput.style.minHeight = '56px';
+          addrInput.value = br.address;
+          addrInput.placeholder = '주소를 입력하세요 (줄바꿈 가능)';
+          addrInput.addEventListener('input', (e) => {
+            state.back.branches[idx].address = e.target.value;
+            renderCards();
+          });
+
+          box.appendChild(head);
+          box.appendChild(addrInput);
+          list.appendChild(box);
+        });
+      }
+
+      function normalizeHex(val, fallback) {
+        return /^#[0-9A-Fa-f]{6}$/.test(val) ? val : fallback;
+      }
+
+      /* =====================================================================
+         7. HIGH-RES 3X CANVAS 2D RENDERER (1020 x 1836 px per card)
+         ===================================================================== */
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      function svgToDataUrl(svgString) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawCardBorder(ctx, w, h, radius, width, style, color) {
+        if (style === 'none' || width <= 0) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (style === 'dashed') ctx.setLineDash([width * 4, width * 3]);
+        else if (style === 'dotted') ctx.setLineDash([width, width * 2]);
+        else ctx.setLineDash([]);
+
+        if (style === 'double' && width >= 3) {
+          const w1 = Math.max(1, width / 3);
+          ctx.lineWidth = w1;
+          drawRoundedRectPath(ctx, w1 / 2, w1 / 2, w - w1, h - w1, Math.max(0, radius - w1 / 2));
+          ctx.stroke();
+          const inset = width - w1 / 2;
+          drawRoundedRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, Math.max(0, radius - inset));
+          ctx.stroke();
+        } else {
+          const half = width / 2;
+          drawRoundedRectPath(ctx, half, half, w - width, h - width, Math.max(0, radius - half));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      async function renderFrontCanvas(scaleFactor = 3) {
+        const W = 340;
+        const H = 612;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scaleFactor;
+        canvas.height = H * scaleFactor;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scaleFactor, scaleFactor);
+
+        const f = state.front;
+        const fs = state.fontScale / 100;
+        const font = state.fontFamily;
+
+        // Clip & Fill Background
+        ctx.save();
+        drawRoundedRectPath(ctx, 0, 0, W, H, f.borderRadius);
+        ctx.clip();
+        ctx.fillStyle = f.bgColor;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top-Left Keywords
+        ctx.fillStyle = f.textColor;
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'left';
+        ctx.font = `500 ${13 * fs}px ${font}`;
+        const kwLines = f.keywords.split('\n');
+        kwLines.forEach((line, i) => {
+          ctx.fillText(line, 28, 36 + i * (21 * fs));
+        });
+
+        // Top-Right Logo
+        try {
+          const logoSrc = f.customLogo || svgToDataUrl(buildEmblemSVG(f.accentColor));
+          const logoImg = await loadImage(logoSrc);
+          const lSize = f.logoSize;
+          ctx.drawImage(logoImg, W - 28 - lSize, 34, lSize, lSize);
+        } catch (_) {}
+
+        // Middle: Name & Title
+        const midY = 236;
+        ctx.fillStyle = f.textColor;
+        ctx.font = `800 ${21 * fs}px ${font}`;
+        ctx.fillText(f.nameKo, 28, midY);
+        const koNameW = ctx.measureText(f.nameKo).width;
+
+        ctx.font = `500 ${16 * fs}px ${font}`;
+        ctx.fillText(f.nameEn, 28 + koNameW + 22, midY + 4 * fs);
+
+        const titleY = midY + 34 * fs;
+        ctx.font = `600 ${13.5 * fs}px ${font}`;
+        ctx.fillText(f.titleKo, 28, titleY);
+        ctx.font = `500 ${13.5 * fs}px ${font}`;
+        ctx.fillText(f.titleEn, 28 + koNameW + 22, titleY);
+
+        // Contacts
+        const contactY = titleY + 34 * fs;
+        ctx.font = `600 ${12.8 * fs}px ${font}`;
+        ctx.fillText('Mobile', 28, contactY);
+        ctx.font = `400 ${12.8 * fs}px ${font}`;
+        ctx.fillText(f.mobile, 84, contactY);
+
+        ctx.font = `600 ${12.8 * fs}px ${font}`;
+        ctx.fillText('E-Mail', 28, contactY + 23 * fs);
+        ctx.font = `400 ${12.8 * fs}px ${font}`;
+        ctx.fillText(f.email, 84, contactY + 23 * fs);
+
+        // Bottom: Company & Address
+        const botY = 456;
+        ctx.globalAlpha = 0.85;
+        ctx.font = `500 ${12 * fs}px ${font}`;
+        ctx.fillText(f.slogan, 28, botY);
+
+        ctx.globalAlpha = 1;
+        ctx.font = `800 ${16.5 * fs}px ${font}`;
+        ctx.fillText(f.company, 28, botY + 22 * fs);
+
+        ctx.globalAlpha = 0.9;
+        ctx.font = `400 ${11.4 * fs}px ${font}`;
+        ctx.fillText(f.addr1, 28, botY + 52 * fs);
+        ctx.fillText(f.addr2, 28, botY + 70 * fs);
+
+        ctx.font = `400 ${11.2 * fs}px ${font}`;
+        ctx.fillText(`TEL : ${f.tel}  |  FAX : ${f.fax}`, 28, botY + 94 * fs);
+        ctx.restore();
+
+        // Border
+        drawCardBorder(ctx, W, H, f.borderRadius, f.borderWidth, f.borderStyle, f.borderColor);
+        return canvas;
+      }
+
+      async function renderBackCanvas(scaleFactor = 3) {
+        const W = 340;
+        const H = 612;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scaleFactor;
+        canvas.height = H * scaleFactor;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scaleFactor, scaleFactor);
+
+        const b = state.back;
+        const fs = state.fontScale / 100;
+        const font = state.fontFamily;
+
+        // Clip & Fill Background
+        ctx.save();
+        drawRoundedRectPath(ctx, 0, 0, W, H, b.borderRadius);
+        ctx.clip();
+        ctx.fillStyle = b.bgColor;
+        ctx.fillRect(0, 0, W, H);
+
+        // Center Logo
+        const lSize = b.logoSize;
+        const logoY = 66;
+        try {
+          const logoSrc = b.customLogo || svgToDataUrl(buildEmblemSVG(b.accentColor));
+          const logoImg = await loadImage(logoSrc);
+          ctx.drawImage(logoImg, (W - lSize) / 2, logoY, lSize, lSize);
+        } catch (_) {}
+
+        // Company Name & Website
+        ctx.fillStyle = b.textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 ${17 * fs}px ${font}`;
+        ctx.fillText(b.company, W / 2, logoY + lSize + 24);
+
+        ctx.globalAlpha = 0.9;
+        ctx.font = `400 ${12.5 * fs}px ${font}`;
+        ctx.fillText(b.website, W / 2, logoY + lSize + 49);
+
+        // Branches (Calculate total height from bottom first so message fits nicely between)
+        const lineH = 15.2 * fs;
+        const branchGap = 10;
+        const totalLines = b.branches.reduce((acc, br) => acc + br.address.split('\n').length, 0);
+        const totalBranchesH = totalLines * lineH + Math.max(0, b.branches.length - 1) * branchGap;
+        const branchesTopY = H - 28 - totalBranchesH;
+
+        // Back Business Message Area (Between Website and Branches)
+        const msg = b.message;
+        if (msg.show && msg.text.trim()) {
+          const msgLines = msg.text.split('\n');
+          const mFontSize = msg.fontSize * fs;
+          const mLineH = mFontSize * 1.62;
+          const padY = msg.style === 'simple' ? 6 : (msg.style === 'divider' ? 11 : 12);
+          const padX = msg.style === 'card' ? 14 : 6;
+          const boxW = W - 48;
+          const boxH = msgLines.length * mLineH + padY * 2;
+          const heroBottomY = logoY + lSize + 72;
+          const boxY = Math.max(heroBottomY + 8, heroBottomY + (branchesTopY - heroBottomY - boxH) / 2);
+          const boxX = 24;
+
+          ctx.save();
+          if (msg.style === 'card') {
+            drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 10);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else if (msg.style === 'divider') {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(boxX, boxY);
+            ctx.lineTo(boxX + boxW, boxY);
+            ctx.moveTo(boxX, boxY + boxH);
+            ctx.lineTo(boxX + boxW, boxY + boxH);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = msg.color;
+          ctx.globalAlpha = msg.opacity / 100;
+          ctx.font = `500 ${mFontSize}px ${font}`;
+          ctx.textBaseline = 'top';
+          ctx.textAlign = msg.align === 'left' ? 'left' : 'center';
+          const textX = msg.align === 'left' ? (boxX + padX) : (W / 2);
+          msgLines.forEach((ln, idx) => {
+            ctx.fillText(ln, textX, boxY + padY + idx * mLineH);
+          });
+          ctx.restore();
+        }
+
+        // Branches (Bottom Left)
+        ctx.textAlign = 'left';
+        let curY = branchesTopY;
+
+        b.branches.forEach((br) => {
+          ctx.globalAlpha = 1;
+          ctx.font = `600 ${10.2 * fs}px ${font}`;
+          ctx.fillText(`${br.label} :`, 24, curY);
+
+          ctx.globalAlpha = 0.92;
+          ctx.font = `400 ${10.2 * fs}px ${font}`;
+          const lines = br.address.split('\n');
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 88, curY + idx * lineH);
+          });
+          curY += lines.length * lineH + branchGap;
+        });
+
+        ctx.restore();
+
+        // Border
+        drawCardBorder(ctx, W, H, b.borderRadius, b.borderWidth, b.borderStyle, b.borderColor);
+        return canvas;
+      }
+
+      async function renderCombinedCanvas(scaleFactor = 3) {
+        const frontC = await renderFrontCanvas(scaleFactor);
+        const backC = await renderBackCanvas(scaleFactor);
+        const pad = 40 * scaleFactor;
+        const gap = 36 * scaleFactor;
+
+        const out = document.createElement('canvas');
+        out.width = frontC.width + backC.width + gap + pad * 2;
+        out.height = frontC.height + pad * 2;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(frontC, pad, pad);
+        ctx.drawImage(backC, pad + frontC.width + gap, pad);
+        return out;
+      }
+
+      async function exportPNG(type) {
+        try {
+          showToast('고해상도 PNG를 생성 중입니다...');
+          let canvas;
+          let filename;
+          if (type === 'front') {
+            canvas = await renderFrontCanvas(3);
+            filename = `${state.front.company || 'business-card'}_앞면.png`;
+          } else if (type === 'back') {
+            canvas = await renderBackCanvas(3);
+            filename = `${state.front.company || 'business-card'}_뒷면.png`;
+          } else {
+            canvas = await renderCombinedCanvas(3);
+            filename = `${state.front.company || 'business-card'}_양면합본.png`;
+          }
+
+          const dataUrl = canvas.toDataURL('image/png');
+
+          // Trigger direct download
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          // Open modal for mobile/in-app browser long-press save
+          $('modalPreviewImg').src = dataUrl;
+          $('btnModalDownload').href = dataUrl;
+          $('btnModalDownload').download = filename;
+          $('imageModal').classList.add('open');
+          showToast('PNG 파일이 준비되었습니다.');
+        } catch (err) {
+          console.error(err);
+          showToast('PNG 생성 중 오류가 발생했습니다.');
+        }
+      }
+
+      /* =====================================================================
+         8. PPTX EXPORT (PptxGenJS - Slide 1 Preview + Slide 2/3 Editable)
+         ===================================================================== */
+      async function exportPPTX() {
+        if (typeof window.PptxGenJS === 'undefined') {
+          showToast('PPTX 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.');
+          return;
+        }
+        try {
+          showToast('편집 가능한 PPTX 파일을 생성 중입니다...');
+          const pptx = new window.PptxGenJS();
+          pptx.layout = 'LAYOUT_16x9';
+          pptx.author = 'Business Card Studio';
+          pptx.title = `${state.front.company} 명함 시안`;
+
+          const hexNoHash = (h, fb) => normalizeHex(h, fb).replace('#', '');
+
+          // Slide 1: High-res Front & Back Preview
+          const s1 = pptx.addSlide();
+          s1.background = { color: 'F1F5F9' };
+          s1.addText(`${state.front.company} 명함 양면 시안 (50 × 90 mm)`, {
+            x: 0.6, y: 0.35, w: 8.8, h: 0.45,
+            fontSize: 18, bold: true, color: '0F172A'
+          });
+          const frontImg = (await renderFrontCanvas(3)).toDataURL('image/png');
+          const backImg = (await renderBackCanvas(3)).toDataURL('image/png');
+          s1.addImage({ data: frontImg, x: 2.1, y: 1.0, w: 2.35, h: 4.23 });
+          s1.addImage({ data: backImg, x: 5.55, y: 1.0, w: 2.35, h: 4.23 });
+
+          // Slide 2: Editable Front Card
+          const f = state.front;
+          const s2 = pptx.addSlide();
+          s2.background = { color: 'F8FAFC' };
+          s2.addText('앞면 (편집 가능 요소)', { x: 0.6, y: 0.3, w: 5, h: 0.4, fontSize: 15, bold: true, color: '334155' });
+          const cx = 3.65, cy = 0.85, cw = 2.7, ch = 4.86;
+          s2.addShape(pptx.ShapeType.roundRect, {
+            x: cx, y: cy, w: cw, h: ch,
+            fill: { color: hexNoHash(f.bgColor, '#FFFFFF') },
+            line: { color: hexNoHash(f.borderColor, '#94A3B8'), pt: Math.max(0.5, f.borderWidth * 0.75) },
+            rectRadius: Math.min(0.2, f.borderRadius / 200)
+          });
+          s2.addText(f.keywords, {
+            x: cx + 0.2, y: cy + 0.25, w: 1.6, h: 0.9,
+            fontSize: 8.5, color: hexNoHash(f.textColor, '#1E293B'), valign: 'top'
+          });
+          s2.addText(`${f.nameKo}   ${f.nameEn}\n${f.titleKo}   ${f.titleEn}`, {
+            x: cx + 0.2, y: cy + 1.85, w: 2.3, h: 0.7,
+            fontSize: 12, bold: true, color: hexNoHash(f.textColor, '#1E293B')
+          });
+          s2.addText(`Mobile  ${f.mobile}\nE-Mail  ${f.email}`, {
+            x: cx + 0.2, y: cy + 2.55, w: 2.3, h: 0.6,
+            fontSize: 8.5, color: hexNoHash(f.textColor, '#1E293B')
+          });
+          s2.addText(`${f.slogan}\n${f.company}\n${f.addr1}\n${f.addr2}\nTEL : ${f.tel} | FAX : ${f.fax}`, {
+            x: cx + 0.2, y: cy + 3.55, w: 2.35, h: 1.15,
+            fontSize: 7.5, color: hexNoHash(f.textColor, '#1E293B')
+          });
+
+          // Slide 3: Editable Back Card
+          const b = state.back;
+          const s3 = pptx.addSlide();
+          s3.background = { color: 'F8FAFC' };
+          s3.addText('뒷면 (편집 가능 요소)', { x: 0.6, y: 0.3, w: 5, h: 0.4, fontSize: 15, bold: true, color: '334155' });
+          s3.addShape(pptx.ShapeType.roundRect, {
+            x: cx, y: cy, w: cw, h: ch,
+            fill: { color: hexNoHash(b.bgColor, '#183160') },
+            line: { color: hexNoHash(b.borderColor, '#183160'), pt: Math.max(0.5, b.borderWidth * 0.75) },
+            rectRadius: Math.min(0.2, b.borderRadius / 200)
+          });
+          s3.addText(`${b.company}\n${b.website}`, {
+            x: cx + 0.15, y: cy + 1.25, w: 2.4, h: 0.65,
+            fontSize: 11, bold: true, align: 'center', color: hexNoHash(b.textColor, '#FFFFFF')
+          });
+
+          // Back Business Message (Editable Text Box)
+          if (b.message.show && b.message.text.trim()) {
+            const msgOpts = {
+              x: cx + 0.18, y: cy + 2.05, w: 2.34, h: 0.95,
+              fontSize: Math.max(6.5, b.message.fontSize * 0.72),
+              align: b.message.align,
+              valign: 'middle',
+              color: hexNoHash(b.message.color, '#E2E8F0')
+            };
+            if (b.message.style === 'card') {
+              msgOpts.fill = { color: 'FFFFFF', transparency: 88 };
+              msgOpts.line = { color: 'FFFFFF', transparency: 78, pt: 0.5 };
+            }
+            s3.addText(b.message.text, msgOpts);
+          }
+
+          const branchText = b.branches.map((br) => `${br.label} : ${br.address.replace(/\n/g, ' ')}`).join('\n');
+          s3.addText(branchText, {
+            x: cx + 0.18, y: cy + 3.15, w: 2.35, h: 1.5,
+            fontSize: 6.8, color: hexNoHash(b.textColor, '#FFFFFF'), valign: 'bottom'
+          });
+
+          const fileName = `${state.front.company || 'business-card'}_명함.pptx`;
+          await pptx.writeFile({ fileName });
+          showToast('PPTX 파일 다운로드가 완료되었습니다.');
+        } catch (err) {
+          console.error(err);
+          showToast('PPTX 생성 중 오류가 발생했습니다.');
+        }
+      }
+
+      /* =====================================================================
+         9. EVENT BINDINGS
+         ===================================================================== */
+      function bindEvents() {
+        // Editor Tabs
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${target}`));
+          });
+        });
+
+        // View Mode Switcher
+        document.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.dataset.view;
+            document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            updatePreviewScale();
+          });
+        });
+
+        // 3D Flip Click
+        $('flipScene').addEventListener('click', () => {
+          state.isFlipped = !state.isFlipped;
+          $('flipInner').classList.toggle('is-flipped', state.isFlipped);
+        });
+
+        // Desktop Zoom
+        const updateZoom = () => {
+          $('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+          updatePreviewScale();
+        };
+        $('btnZoomIn').addEventListener('click', () => {
+          state.zoom = Math.min(1.2, Math.round((state.zoom + 0.1) * 10) / 10);
+          updateZoom();
+        });
+        $('btnZoomOut').addEventListener('click', () => {
+          state.zoom = Math.max(0.7, Math.round((state.zoom - 0.1) * 10) / 10);
+          updateZoom();
+        });
+
+        // Mobile Preview Collapse Toggle
+        $('btnMobileCollapse').addEventListener('click', () => {
+          const collapsed = $('previewPane').classList.toggle('collapsed');
+          $('btnMobileCollapse').textContent = collapsed ? '펼치기 ▼' : '접기 ▲';
+        });
+
+        // Active Side Switcher (Style Tab)
+        document.querySelectorAll('.side-switch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeSide = btn.dataset.side;
+            document.querySelectorAll('.side-switch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            syncStyleForm();
+          });
+        });
+
+        // Color Helpers
+        const bindColorPair = (colorId, hexId, prop) => {
+          $(colorId).addEventListener('input', (e) => {
+            state[state.activeSide][prop] = e.target.value;
+            $(hexId).value = e.target.value.toUpperCase();
+            renderCards();
+          });
+          $(hexId).addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+              state[state.activeSide][prop] = val;
+              $(colorId).value = val;
+              renderCards();
+            }
+          });
+        };
+        bindColorPair('inBgColor', 'inBgHex', 'bgColor');
+        bindColorPair('inBorderColor', 'inBorderHex', 'borderColor');
+        bindColorPair('inTextColor', 'inTextHex', 'textColor');
+        bindColorPair('inAccentColor', 'inAccentHex', 'accentColor');
+
+        // Background Palette
+        document.querySelectorAll('#bgPalette .palette-dot').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            const col = dot.dataset.bg;
+            state[state.activeSide].bgColor = col;
+            syncStyleForm();
+            renderCards();
+          });
+        });
+
+        // Border Width & Style
+        $('inBorderWidth').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state[state.activeSide].borderWidth = v;
+          $('lblBorderWidth').textContent = `${v}px`;
+          renderCards();
+        });
+        $('inBorderStyle').addEventListener('change', (e) => {
+          state[state.activeSide].borderStyle = e.target.value;
+          renderCards();
+        });
+
+        // Border Radius & Sync
+        const applyRadius = (val) => {
+          if (state.syncRadius) {
+            state.front.borderRadius = val;
+            state.back.borderRadius = val;
+          } else {
+            state[state.activeSide].borderRadius = val;
+          }
+          syncStyleForm();
+          renderCards();
+        };
+        $('inBorderRadius').addEventListener('input', (e) => applyRadius(Number(e.target.value)));
+        document.querySelectorAll('#radiusPresets .chip-btn').forEach((btn) => {
+          btn.addEventListener('click', () => applyRadius(Number(btn.dataset.radius)));
+        });
+        $('chkSyncRadius').addEventListener('change', (e) => {
+          state.syncRadius = e.target.checked;
+          if (state.syncRadius) applyRadius(state[state.activeSide].borderRadius);
+        });
+
+        // Typography
+        $('inFontFamily').addEventListener('change', (e) => {
+          state.fontFamily = e.target.value;
+          renderCards();
+        });
+        $('inFontScale').addEventListener('input', (e) => {
+          state.fontScale = Number(e.target.value);
+          $('lblFontScale').textContent = `${state.fontScale}%`;
+          renderCards();
+        });
+
+        // Front Text Bindings
+        const frontMap = [
+          ['inKeywords', 'keywords'], ['inNameKo', 'nameKo'], ['inNameEn', 'nameEn'],
+          ['inTitleKo', 'titleKo'], ['inTitleEn', 'titleEn'], ['inMobile', 'mobile'],
+          ['inEmail', 'email'], ['inSlogan', 'slogan'], ['inCompanyFront', 'company'],
+          ['inAddr1', 'addr1'], ['inAddr2', 'addr2'], ['inTel', 'tel'], ['inFax', 'fax']
+        ];
+        frontMap.forEach(([id, key]) => {
+          $(id).addEventListener('input', (e) => {
+            state.front[key] = e.target.value;
+            renderCards();
+          });
+        });
+
+        // Back Text Bindings
+        $('inCompanyBack').addEventListener('input', (e) => {
+          state.back.company = e.target.value;
+          renderCards();
+        });
+        $('inWebsite').addEventListener('input', (e) => {
+          state.back.website = e.target.value;
+          renderCards();
+        });
+
+        // Back Business Message Bindings
+        $('chkBackMsgShow').addEventListener('change', (e) => {
+          state.back.message.show = e.target.checked;
+          $('lblBackMsgShow').textContent = e.target.checked ? '표시' : '숨김';
+          renderCards();
+        });
+        $('inBackMsgText').addEventListener('input', (e) => {
+          state.back.message.text = e.target.value;
+          renderCards();
+        });
+        $('inBackMsgStyle').addEventListener('change', (e) => {
+          state.back.message.style = e.target.value;
+          renderCards();
+        });
+        $('inBackMsgAlign').addEventListener('change', (e) => {
+          state.back.message.align = e.target.value;
+          renderCards();
+        });
+        $('inBackMsgSize').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.back.message.fontSize = v;
+          $('lblBackMsgSize').textContent = `${v}px`;
+          renderCards();
+        });
+        $('inBackMsgOpacity').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.back.message.opacity = v;
+          $('lblBackMsgOpacity').textContent = `${v}%`;
+          renderCards();
+        });
+        $('inBackMsgColor').addEventListener('input', (e) => {
+          state.back.message.color = e.target.value;
+          $('inBackMsgHex').value = e.target.value.toUpperCase();
+          renderCards();
+        });
+        $('inBackMsgHex').addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+            state.back.message.color = val;
+            $('inBackMsgColor').value = val;
+            renderCards();
+          }
+        });
+
+        $('btnAddBranch').addEventListener('click', () => {
+          state.back.branches.push({ label: '신규지사', address: '(00000) 주소를 입력하세요' });
+          renderBranchesEditor();
+          renderCards();
+        });
+
+        // Logo Upload & Resize
+        const bindLogoUpload = (inputId, side) => {
+          $(inputId).addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              state[side].customLogo = ev.target.result;
+              renderCards();
+              showToast('로고 이미지가 적용되었습니다.');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+          });
+        };
+        bindLogoUpload('inFrontLogoFile', 'front');
+        bindLogoUpload('inBackLogoFile', 'back');
+
+        $('btnResetFrontLogo').addEventListener('click', () => {
+          state.front.customLogo = null;
+          renderCards();
+          showToast('앞면 기본 로고로 복원되었습니다.');
+        });
+        $('btnResetBackLogo').addEventListener('click', () => {
+          state.back.customLogo = null;
+          renderCards();
+          showToast('뒷면 기본 로고로 복원되었습니다.');
+        });
+
+        $('inFrontLogoSize').addEventListener('input', (e) => {
+          state.front.logoSize = Number(e.target.value);
+          $('lblFrontLogoSize').textContent = `${state.front.logoSize}px`;
+          renderCards();
+        });
+        $('inBackLogoSize').addEventListener('input', (e) => {
+          state.back.logoSize = Number(e.target.value);
+          $('lblBackLogoSize').textContent = `${state.back.logoSize}px`;
+          renderCards();
+        });
+
+        // Reset All
+        const resetAll = () => {
+          state = createDefaultState();
+          document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === 'both'));
+          document.querySelectorAll('.side-switch-btn').forEach((b) => b.classList.toggle('active', b.dataset.side === 'front'));
+          $('zoomLabel').textContent = '100%';
+          syncStyleForm();
+          syncTextAndLogoForms();
+          renderCards();
+          updatePreviewScale();
+          showToast('선진시스템㈜ 기본 템플릿으로 초기화되었습니다.');
+        };
+        $('btnHeaderReset').addEventListener('click', resetAll);
+        $('btnFullReset').addEventListener('click', resetAll);
+
+        // Export Buttons (Desktop + Mobile)
+        $('btnPngFront').addEventListener('click', () => exportPNG('front'));
+        $('btnPngBack').addEventListener('click', () => exportPNG('back'));
+        $('btnPngBoth').addEventListener('click', () => exportPNG('both'));
+        $('btnPptx').addEventListener('click', exportPPTX);
+
+        $('btnMobPngFront').addEventListener('click', () => exportPNG('front'));
+        $('btnMobPngBack').addEventListener('click', () => exportPNG('back'));
+        $('btnMobPngBoth').addEventListener('click', () => exportPNG('both'));
+        $('btnMobPptx').addEventListener('click', exportPPTX);
+
+        // Modal Close
+        const closeModal = () => $('imageModal').classList.remove('open');
+        $('btnCloseModal').addEventListener('click', closeModal);
+        $('btnCloseModal2').addEventListener('click', closeModal);
+        $('imageModal').addEventListener('click', (e) => {
+          if (e.target === $('imageModal')) closeModal();
+        });
+
+        // ResizeObserver & Window Resize
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => updatePreviewScale());
+          ro.observe($('previewStage'));
+        }
+        window.addEventListener('resize', updatePreviewScale);
+      }
+
+      /* =====================================================================
+         10. INITIAL BOOT
+         ===================================================================== */
+      bindEvents();
+      syncStyleForm();
+      syncTextAndLogoForms();
+      renderCards();
+      updatePreviewScale();
+    })();
+  </script>
+</body>
+</html>
